@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Космос — Интерактивный атлас</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+  <div class="progress-bar-wrap" aria-hidden="true">
+    <div id="scroll-progress" class="progress-bar-fill"></div>
+  </div>
+
+  <nav class="side-nav" aria-label="Навигация по секциям">
+    <div class="section-counter">
+      <span id="current-section-num">1</span> / <span id="total-section-num">5</span>
+    </div>
+    <ul id="nav-dots" class="nav-dots">
+      <li><button type="button" class="nav-dot active" data-index="0" title="Старт"><span>Старт</span></button></li>
+      <li><button type="button" class="nav-dot" data-index="1" title="Планеты"><span>Планеты</span></button></li>
+      <li><button type="button" class="nav-dot" data-index="2" title="Миссии"><span>Миссии</span></button></li>
+      <li><button type="button" class="nav-dot" data-index="3" title="Заявка"><span>Заявка</span></button></li>
+      <li><button type="button" class="nav-dot" data-index="4" title="Финал"><span>Финал</span></button></li>
+    </ul>
+  </nav>
+
+  <main id="viewport" class="viewport">
+    <div id="sections-track" class="sections-track">
+
+      <section class="page-section section-hero active" data-index="0">
+        <div class="parallax-layer layer-bg" data-speed="0.015"></div>
+        <div class="parallax-layer layer-mid" data-speed="0.035"></div>
+        <div class="parallax-layer layer-content" data-speed="0.055">
+          <div class="container hero-box">
+            <span class="badge">Интерактивный космический атлас</span>
+            <h1>Путешествие за пределы горизонта</h1>
+            <p class="lead">
+              Исследуйте планеты Солнечной системы, легендарные космические миссии и отправьте свою заявку в исследовательский центр.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary js-go-section" data-target="1">Начать исследование</button>
+              <button type="button" class="btn btn-outline js-go-section" data-target="3">Записаться в миссию</button>
+            </div>
+            <p class="hint">Для перехода используйте клавиши ↑ ↓ или меню справа.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section section-planets" data-index="1">
+        <div class="parallax-layer layer-bg" data-speed="0.015"></div>
+        <div class="parallax-layer layer-mid" data-speed="0.03"></div>
+        <div class="parallax-layer layer-content" data-speed="0.045">
+          <div class="container">
+            <div class="section-header">
+              <h2>Объекты Солнечной системы</h2>
+              <p>Нажмите на любую карточку для открытия подробной информации</p>
+            </div>
+
+            <div class="controls-bar">
+              <input type="text" id="planet-search" class="input" placeholder="Поиск по названию..." />
+              <select id="planet-filter" class="select">
+                <option value="all">Все типы</option>
+                <option value="Каменистая">Каменистая</option>
+                <option value="Газовый гигант">Газовый гигант</option>
+                <option value="Ледяной гигант">Ледяной гигант</option>
+                <option value="Карликовая">Карликовая</option>
+              </select>
+              <select id="planet-sort" class="select">
+                <option value="distance-asc">По удалённости ↑</option>
+                <option value="distance-desc">По удалённости ↓</option>
+                <option value="name-asc">По названию А–Я</option>
+              </select>
+              <button type="button" id="reload-planets-btn" class="btn btn-outline">Обновить</button>
+            </div>
+
+            <div id="planets-loader" class="loader" style="display: none;">
+              <span class="spinner"></span> Загрузка данных о планетах...
+            </div>
+            <div id="planets-status" class="status-msg" style="display: none;"></div>
+            <div id="planets-grid" class="cards-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section section-missions" data-index="2">
+        <div class="parallax-layer layer-bg" data-speed="0.015"></div>
+        <div class="parallax-layer layer-mid" data-speed="0.035"></div>
+        <div class="parallax-layer layer-content" data-speed="0.05">
+          <div class="container">
+            <div class="section-header">
+              <h2>Легендарные миссии</h2>
+              <p>Данные загружаются по требованию из отдельного JSON-источника</p>
+            </div>
+
+            <div class="controls-bar">
+              <button type="button" id="load-missions-btn" class="btn btn-primary">Загрузить миссии</button>
+              <button type="button" id="toggle-missions-btn" class="btn btn-outline">Свернуть / Показать</button>
+            </div>
+
+            <div id="missions-loader" class="loader" style="display: none;">
+              <span class="spinner"></span> Загрузка списка миссий...
+            </div>
+            <div id="missions-status" class="status-msg" style="display: none;"></div>
+            <div id="missions-list" class="missions-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section section-form" data-index="3">
+        <div class="parallax-layer layer-bg" data-speed="0.015"></div>
+        <div class="parallax-layer layer-mid" data-speed="0.03"></div>
+        <div class="parallax-layer layer-content" data-speed="0.045">
+          <div class="container form-container">
+            <div class="section-header">
+              <h2>Запись в программу подготовки</h2>
+              <p>Отправьте анкету на тестовый сервер (POST-запрос)</p>
+            </div>
+
+            <form id="mission-form" class="space-form" novalidate>
+              <div class="form-row">
+                <label for="candidate-name">Имя и позывной</label>
+                <input type="text" id="candidate-name" name="name" class="input" placeholder="Например: Алексей Орбита" />
+                <span class="field-error" id="error-name"></span>
+              </div>
+
+              <div class="form-row">
+                <label for="candidate-email">Email для связи</label>
+                <input type="email" id="candidate-email" name="email" class="input" placeholder="astronaut@cosmos.org" />
+                <span class="field-error" id="error-email"></span>
+              </div>
+
+              <div class="form-row">
+                <label for="candidate-role">Специализация</label>
+                <select id="candidate-role" name="role" class="select">
+                  <option value="">Выберите роль...</option>
+                  <option value="Пилот">Пилот</option>
+                  <option value="Инженер">Бортинженер</option>
+                  <option value="Исследователь">Астробиолог</option>
+                </select>
+                <span class="field-error" id="error-role"></span>
+              </div>
+
+              <div class="form-row">
+                <label for="candidate-comment">Мотивация (минимум 10 символов)</label>
+                <textarea id="candidate-comment" name="comment" class="input textarea" rows="3" placeholder="Почему вы хотите отправиться в космос?"></textarea>
+                <span class="field-error" id="error-comment"></span>
+              </div>
+
+              <button type="submit" id="submit-form-btn" class="btn btn-primary">Отправить заявку</button>
+
+              <div id="form-loader" class="loader" style="display: none;">
+                <span class="spinner"></span> Отправка данных на сервер...
+              </div>
+              <div id="form-result" class="form-result" style="display: none;"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section section-summary" data-index="4">
+        <div class="parallax-layer layer-bg" data-speed="0.015"></div>
+        <div class="parallax-layer layer-mid" data-speed="0.035"></div>
+        <div class="parallax-layer layer-content" data-speed="0.055">
+          <div class="container summary-box">
+            <span class="badge">Конец маршрута</span>
+            <h2>Центр управления полётами</h2>
+            <p class="lead">
+              Текущий номер секции автоматически сохраняется в LocalStorage. При перезагрузке страницы вы вернётесь именно туда, где остановились.
+            </p>
+            <div class="summary-stats">
+              <div class="stat-item">
+                <strong id="stat-planets-count">0</strong>
+                <span>Планет загружено</span>
+              </div>
+              <div class="stat-item">
+                <strong id="stat-missions-count">0</strong>
+                <span>Миссий загружено</span>
+              </div>
+              <div class="stat-item">
+                <strong id="stat-saved-section">1</strong>
+                <span>Сохранено в памяти</span>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary js-go-section" data-target="0">Вернуться в начало</button>
+              <button type="button" id="reset-storage-btn" class="btn btn-outline">Сбросить LocalStorage</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="planet-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true">
+    <div class="modal-window">
+      <button type="button" id="modal-close-btn" class="modal-close" aria-label="Закрыть">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
