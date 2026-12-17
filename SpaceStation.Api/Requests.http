@@ -1,0 +1,103 @@
+@SpaceStation_HostAddress = http://localhost:5000
+
+### 1. Состояние станции в начале миссии (200 OK)
+GET {{SpaceStation_HostAddress}}/station
+Accept: application/json
+
+### 2. Список всех модулей (200 OK)
+GET {{SpaceStation_HostAddress}}/modules
+Accept: application/json
+
+### 3. Информация о конкретном модуле (200 OK)
+GET {{SpaceStation_HostAddress}}/modules/1
+Accept: application/json
+
+### 4. Несуществующий модуль (404 Not Found)
+GET {{SpaceStation_HostAddress}}/modules/999
+Accept: application/json
+
+### 5. Некорректный идентификатор модуля (400 Bad Request)
+GET {{SpaceStation_HostAddress}}/modules/0
+Accept: application/json
+
+### 6. Журнал событий (200 OK)
+GET {{SpaceStation_HostAddress}}/events
+Accept: application/json
+
+### 7. Выключение модуля производства продовольствия (200 OK)
+POST {{SpaceStation_HostAddress}}/modules/4/deactivate
+
+### 8. Повторное включение этого же модуля (200 OK)
+POST {{SpaceStation_HostAddress}}/modules/4/activate
+
+### 9. Попытка включить несуществующий модуль (404 Not Found)
+POST {{SpaceStation_HostAddress}}/modules/999/activate
+
+### 10. Запуск первого игрового цикла (200 OK, содержит обновлённое состояние и события цикла)
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+### 11. Запуск ещё нескольких циклов подряд, чтобы увидеть случайные события и возможные поломки
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+###
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+### 12. Ремонт повреждённого модуля на 30 единиц исправности (200 OK либо 400, если энергии не хватает)
+POST {{SpaceStation_HostAddress}}/modules/2/repair
+Content-Type: application/json
+
+{
+  "amount": 30
+}
+
+### 13. Ремонт с некорректным количеством единиц исправности (400 Bad Request)
+POST {{SpaceStation_HostAddress}}/modules/2/repair
+Content-Type: application/json
+
+{
+  "amount": -10
+}
+
+### 14. Ремонт без тела запроса (400 Bad Request)
+POST {{SpaceStation_HostAddress}}/modules/2/repair
+
+### 15. Доведение симуляции до конца (10 циклов), чтобы увидеть Success или Failed
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+###
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+###
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+###
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+###
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+###
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+###
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+### 16. Попытка запустить цикл после завершения миссии (409 Conflict)
+POST {{SpaceStation_HostAddress}}/simulation/next
+
+### 17. Попытка включить/выключить модуль после завершения миссии (409 Conflict)
+POST {{SpaceStation_HostAddress}}/modules/1/deactivate
+
+### 18. Попытка отремонтировать модуль после завершения миссии (409 Conflict)
+POST {{SpaceStation_HostAddress}}/modules/1/repair
+Content-Type: application/json
+
+{
+  "amount": 10
+}
+
+### 19. Состояние станции и журнал по-прежнему доступны для просмотра после завершения миссии (200 OK)
+GET {{SpaceStation_HostAddress}}/station
+
+###
+GET {{SpaceStation_HostAddress}}/events
