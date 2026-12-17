@@ -1,0 +1,93 @@
+@WebA_HostAddress = http://localhost:5178
+
+### 1. Получение полного каталога без параметров (200 OK)
+GET {{WebA_HostAddress}}/api/games
+Accept: application/json
+
+### 2. Получение общего количества игр (проверка отсутствия конфликта со /api/games/{id}) (200 OK)
+GET {{WebA_HostAddress}}/api/games/count
+Accept: application/json
+
+### 3. Получение конкретной игры со скидкой — проверка расчёта finalPrice и savings (200 OK)
+GET {{WebA_HostAddress}}/api/games/1
+Accept: application/json
+
+### 4. Получение конкретной игры без скидки (200 OK)
+GET {{WebA_HostAddress}}/api/games/3
+Accept: application/json
+
+### 5. Комбинация фильтров и сортировки: доступные RPG для PC до 30$ с рейтингом >= 8, сортировка по цене (200 OK)
+GET {{WebA_HostAddress}}/api/games?genre=RPG&platform=PC&maxPrice=30&minRating=8&onlyAvailable=true&sortBy=price&sortOrder=asc
+Accept: application/json
+
+### 6. Поиск по частичному названию без учёта регистра + только со скидками + сортировка по дате выхода (200 OK)
+GET {{WebA_HostAddress}}/api/games?search=witcher&onlyDiscounted=true&sortBy=releaseDate&sortOrder=desc
+Accept: application/json
+
+### 7. Корректный запрос с пустой выборкой (200 OK, пустой массив [])
+GET {{WebA_HostAddress}}/api/games?genre=Sports&minRating=9
+Accept: application/json
+
+### 8. Несуществующий идентификатор игры (404 Not Found)
+GET {{WebA_HostAddress}}/api/games/999
+Accept: application/json
+
+### 9. Отрицательный или нулевой идентификатор (400 Bad Request)
+GET {{WebA_HostAddress}}/api/games/0
+Accept: application/json
+
+### 10. Некорректный тип данных в маршруте (400 Bad Request)
+GET {{WebA_HostAddress}}/api/games/abc
+Accept: application/json
+
+### 11. Некорректные параметры фильтрации: отрицательная цена (400 Bad Request)
+GET {{WebA_HostAddress}}/api/games?minPrice=-10
+Accept: application/json
+
+### 12. Некорректные параметры фильтрации: minPrice > maxPrice (400 Bad Request)
+GET {{WebA_HostAddress}}/api/games?minPrice=50&maxPrice=20
+Accept: application/json
+
+### 13. Некорректный рейтинг вне диапазона 0..10 (400 Bad Request)
+GET {{WebA_HostAddress}}/api/games?minRating=11
+Accept: application/json
+
+### 14. Неподдерживаемое поле сортировки (400 Bad Request)
+GET {{WebA_HostAddress}}/api/games?sortBy=unknown&sortOrder=asc
+Accept: application/json
+
+### 15. Неподдерживаемое направление сортировки (400 Bad Request)
+GET {{WebA_HostAddress}}/api/games?sortBy=rating&sortOrder=random
+Accept: application/json
+
+### 16. Некорректный тип данных в query-параметре (400 Bad Request)
+GET {{WebA_HostAddress}}/api/games?minPrice=notanumber
+Accept: application/json
+
+### 17. Статистика каталога (200 OK)
+GET {{WebA_HostAddress}}/api/games/statistics
+Accept: application/json
+
+### 18. Сравнение двух игр (200 OK)
+GET {{WebA_HostAddress}}/api/games/compare?firstId=1&secondId=2
+Accept: application/json
+
+### 19. Сравнение двух игр с одинаковой ценой (Hollow Knight и Stardew Valley по 14.99$) (200 OK)
+GET {{WebA_HostAddress}}/api/games/compare?firstId=6&secondId=7
+Accept: application/json
+
+### 20. Сравнение игры самой с собой (400 Bad Request)
+GET {{WebA_HostAddress}}/api/games/compare?firstId=1&secondId=1
+Accept: application/json
+
+### 21. Сравнение с несуществующей игрой (404 Not Found)
+GET {{WebA_HostAddress}}/api/games/compare?firstId=1&secondId=999
+Accept: application/json
+
+### 22. Рекомендации для игры (200 OK, до 5 доступных похожих игр)
+GET {{WebA_HostAddress}}/api/games/1/recommendations
+Accept: application/json
+
+### 23. Рекомендации для несуществующей игры (404 Not Found)
+GET {{WebA_HostAddress}}/api/games/999/recommendations
+Accept: application/json
